@@ -1,9 +1,9 @@
-mod models;
-mod errors;
 mod config_io;
+mod errors;
+mod models;
 
-use std::io::{self, Write};
 use errors::ConfigMasterError;
+use std::io::{self, Write};
 
 fn read_terminal_value(prompt: &str) -> io::Result<String> {
     print!("{prompt}");

@@ -1,0 +1,57 @@
+name: Rust Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - name: windows-x86_64
+            os: windows-latest
+            archive: zip
+          - name: linux-x86_64
+            os: ubuntu-latest
+            archive: tar.gz
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release
+        run: cargo build --release
+
+      - name: Package Windows release
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/config | Out-Null
+          Copy-Item target/release/rust-cli.exe dist/rust-cli.exe
+          Copy-Item config/settings.json dist/config/settings.json
+          Compress-Archive -Path dist/* -DestinationPath config-master-cli-${{ github.ref_name }}-${{ matrix.name }}.zip
+
+      - name: Package Linux release
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist/config
+          cp target/release/rust-cli dist/rust-cli
+          cp config/settings.json dist/config/settings.json
+          cd dist
+          tar -czf ../config-master-cli-${{ github.ref_name }}-${{ matrix.name }}.tar.gz *
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            config-master-cli-${{ github.ref_name }}-${{ matrix.name }}.*
