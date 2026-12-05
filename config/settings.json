@@ -1,9 +1,9 @@
 {
-  "theme": "dark",
-  "max_items": 10,
+  "theme": "light",
+  "max_items": 25,
   "tags": [
     "demo",
-    "rust",
-    "cli"
+    "terminal",
+    "rust"
   ]
 }
