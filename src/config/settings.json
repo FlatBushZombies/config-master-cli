@@ -1,0 +1,9 @@
+{
+  "theme": "dark",
+  "max_items": 10,
+  "tags": [
+    "demo",
+    "rust",
+    "cli"
+  ]
+}
